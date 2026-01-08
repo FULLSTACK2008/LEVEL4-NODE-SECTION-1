@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Management</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-top: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #4a5568;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        h2 {
+            color: #2d3748;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-top: 40px;
+        }
+        form {
+            background: #f7fafc;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border: 1px solid #e2e8f0;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            width: 100%;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        li {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            margin: 10px 0;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: box-shadow 0.3s ease;
+        }
+        li:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .client-info {
+            flex-grow: 1;
+        }
+        .client-info strong {
+            font-size: 1.2em;
+            color: #2d3748;
+        }
+        .client-detail {
+            margin: 5px 0;
+            color: #718096;
+        }
+        .delete-btn {
+            background: #e53e3e;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        .delete-btn:hover {
+            background: #c53030;
+        }
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            li {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .delete-btn {
+                margin-top: 10px;
+                align-self: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Client Management</h1>
+
+        <form id="clientForm">
+            <div class="form-group">
+                <label for="names">Names</label>
+                <input type="text" id="names" placeholder="Enter full names" required>
+            </div>
+            <div class="form-group">
+                <label for="sex">Sex</label>
+                <select id="sex">
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="address">Address</label>
+                <input type="text" id="address" placeholder="Enter address" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone</label>
+                <input type="text" id="phone" placeholder="Enter phone number" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="Enter email address" required>
+            </div>
+            <button type="submit">Add Client</button>
+        </form>
+
+        <h2>Clients List</h2>
+        <ul id="clientsList"></ul>
+    </div>
+
+    <script>
+        const apiUrl = 'http://localhost:3000/api/clients';
+
+        // Load clients on page load
+        document.addEventListener('DOMContentLoaded', loadClients);
+
+        // Handle form submission
+        document.getElementById('clientForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            addClient();
+        });
+
+        async function loadClients() {
+            try {
+                const response = await fetch(apiUrl);
+                const clients = await response.json();
+                displayClients(clients);
+            } catch (error) {
+                console.error('Error loading clients:', error);
+            }
+        }
+
+        async function addClient() {
+            const names = document.getElementById('names').value;
+            const sex = document.getElementById('sex').value;
+            const address = document.getElementById('address').value;
+            const phone = document.getElementById('phone').value;
+            const email = document.getElementById('email').value;
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ names, sex, address, phone, email })
+                });
+                const result = await response.json();
+                console.log(result.message);
+                loadClients(); // Reload the list
+                document.getElementById('clientForm').reset();
+            } catch (error) {
+                console.error('Error adding client:', error);
+            }
+        }
+
+        function displayClients(clients) {
+            const list = document.getElementById('clientsList');
+            list.innerHTML = '';
+            clients.forEach(client => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <div class="client-info">
+                        <strong>${client.Names}</strong> (${client.Sex})<br>
+                        <div class="client-detail">Address: ${client.Address}</div>
+                        <div class="client-detail">Phone: ${client.Phone}</div>
+                        <div class="client-detail">Email: ${client.Email}</div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteClient(${client.ID})">Delete</button>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        async function deleteClient(id) {
+            try {
+                const response = await fetch(`${apiUrl}/${id}`, { method: 'DELETE' });
+                const result = await response.json();
+                console.log(result.message);
+                loadClients(); // Reload the list
+            } catch (error) {
+                console.error('Error deleting client:', error);
+            }
+        }
+    </script>
+</body>
+</html>
